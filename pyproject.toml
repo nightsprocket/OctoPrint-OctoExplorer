@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "OctoPrint-OctoExplorer"
+version = "0.1.0"
+description = "A fast, Windows-Explorer-style file manager that replaces OctoPrint's Files panel."
+readme = "README.md"
+license = { text = "AGPL-3.0-or-later" }
+requires-python = ">=3.9,<4"
+authors = [{ name = "Deknotsaap" }]
+dependencies = []
+classifiers = [
+  "Framework :: OctoPrint",
+  "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+  "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://github.com/Deknotsaap/OctoPrint-OctoExplorer"
+Issues = "https://github.com/Deknotsaap/OctoPrint-OctoExplorer/issues"
+
+[project.entry-points."octoprint.plugin"]
+octoexplorer = "octoprint_octoexplorer"
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["octoprint_octoexplorer*"]
+
+[tool.setuptools.package-data]
+octoprint_octoexplorer = ["static/**/*", "templates/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

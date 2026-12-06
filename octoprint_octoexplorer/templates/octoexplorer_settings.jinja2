@@ -1,0 +1,220 @@
+<div id="settings_plugin_octoexplorer" class="oe-settings">
+    <h3>{{ _('OctoExplorer') }} <small>v{{ plugin_octoexplorer_version }}</small></h3>
+
+    <div class="control-group">
+        <label class="checkbox">
+            <input type="checkbox" data-bind="checked: userEnabled"> {{ _('Use the explorer instead of the original Files panel (for my user)') }}
+        </label>
+        <span class="help-block">{{ _('Applies instantly. Emergency off switch: add ?octoexplorer=off to the URL.') }}</span>
+    </div>
+
+    <ul class="nav nav-tabs" id="oe_settings_tabs">
+        <li class="active"><a href="#oe_settings_routing" data-toggle="tab">{{ _('Project routing') }}</a></li>
+        <li><a href="#oe_settings_trash" data-toggle="tab">{{ _('Trash & safety') }}</a></li>
+        <li><a href="#oe_settings_meta" data-toggle="tab">{{ _('File intelligence') }}</a></li>
+        <li><a href="#oe_settings_behavior" data-toggle="tab">{{ _('Behavior') }}</a></li>
+    </ul>
+
+    <div class="tab-content" data-bind="with: pluginSettings">
+        <!-- Project routing -->
+        <div class="tab-pane active" id="oe_settings_routing">
+            <form class="form-horizontal" onsubmit="return false">
+                <div class="control-group">
+                    <div class="controls">
+                        <label class="checkbox"><input type="checkbox" data-bind="checked: project_routing.enabled"> {{ _('Route uploads with a project code in the name') }}</label>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Delimiter') }}</label>
+                    <div class="controls">
+                        <input type="text" class="input-mini" maxlength="5" data-bind="value: project_routing.delimiter">
+                        <span class="help-block">{{ _('A file named 738|Benchy.gcode goes to the folder with code 738 as Benchy.gcode. Fallbacks if | does not survive PrusaSlicer: # ~ _') }}</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Apply to') }}</label>
+                    <div class="controls">
+                        <select data-bind="value: project_routing.apply_to">
+                            <option value="all_uploads">{{ _('All uploads (PrusaSlicer, API and web UI)') }}</option>
+                            <option value="api_key_only">{{ _('Only API-key uploads (PrusaSlicer)') }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Name clash in project folder') }}</label>
+                    <div class="controls">
+                        <select data-bind="value: project_routing.conflict">
+                            <option value="keep_both">{{ _('Keep both (add (2), (3)...)') }}</option>
+                            <option value="replace">{{ _('Replace (old file goes to the trash)') }}</option>
+                            <option value="skip">{{ _('Do not route') }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <div class="controls">
+                        <label class="checkbox"><input type="checkbox" data-bind="checked: project_routing.fallback_after_upload"> {{ _('Fallback: move after upload, or after the print for "Upload and print"') }}</label>
+                    </div>
+                </div>
+            </form>
+
+            <h4>{{ _('Project codes') }}</h4>
+            <p class="muted">{{ _('Any code can point to any folder. Codes are unique and case-insensitive; letters, digits, _ and - only. You can also set a code from a folder\'s context menu in the explorer.') }}</p>
+            <table class="table table-condensed oe-codes-table">
+                <thead><tr><th style="width: 25%">{{ _('Code') }}</th><th>{{ _('Folder') }}</th><th style="width: 1%"></th></tr></thead>
+                <tbody data-bind="foreach: $root.codes">
+                    <tr data-bind="css: { error: $root.codeProblem($data) }">
+                        <td><input type="text" class="input-small" data-bind="value: code"></td>
+                        <td><input type="text" class="input-block-level" data-bind="value: path" placeholder="Clients/2026/Widget">
+                            <span class="help-inline text-error" data-bind="text: $root.codeProblem($data)"></span></td>
+                        <td><button class="btn btn-mini btn-danger" data-bind="click: $root.removeCode" title="{{ _('Remove') }}"><i class="fas fa-trash"></i></button></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button class="btn btn-small" data-bind="click: $root.addCode"><i class="fas fa-plus"></i> {{ _('Add code') }}</button>
+            <button class="btn btn-small" data-bind="click: $root.validateCodes"><i class="fas fa-check"></i> {{ _('Validate') }}</button>
+        </div>
+
+        <!-- Trash & safety -->
+        <div class="tab-pane" id="oe_settings_trash">
+            <form class="form-horizontal" onsubmit="return false">
+                <div class="control-group">
+                    <div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: trash.enabled"> {{ _('Delete moves items to the trash (off: Delete removes permanently, after a confirmation)') }}</label></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Keep trashed items for') }}</label>
+                    <div class="controls"><div class="input-append"><input type="number" min="1" class="input-mini" data-bind="value: trash.retention_days"><span class="add-on">{{ _('days') }}</span></div></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Trash size cap') }}</label>
+                    <div class="controls"><div class="input-append"><input type="number" min="0" class="input-small" data-bind="value: trash.max_size_mb"><span class="add-on">MB</span></div>
+                        <span class="help-block">{{ _('The oldest items are removed first when the cap is exceeded.') }}</span></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Sweep every') }}</label>
+                    <div class="controls"><div class="input-append"><input type="number" min="1" class="input-mini" data-bind="value: trash.sweep_interval_hours"><span class="add-on">{{ _('hours') }}</span></div></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Low disk warning below') }}</label>
+                    <div class="controls"><div class="input-append"><input type="number" min="0" class="input-small" data-bind="value: trash.low_disk_warning_mb"><span class="add-on">MB</span></div></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Confirmations') }}</label>
+                    <div class="controls">
+                        <label class="checkbox"><input type="checkbox" data-bind="checked: safety.confirm_permanent_delete"> {{ _('Confirm permanent delete') }}</label>
+                        <label class="checkbox"><input type="checkbox" data-bind="checked: safety.confirm_empty_trash"> {{ _('Confirm emptying the trash') }}</label>
+                        <label class="checkbox"><input type="checkbox" data-bind="checked: safety.confirm_print"> {{ _('Confirm before starting a print') }}</label>
+                        <span class="help-block">{{ _('Moves, copies, renames and delete-to-trash never ask: the undo banner and the trash cover them.') }}</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Default for name conflicts') }}</label>
+                    <div class="controls">
+                        <select data-bind="value: conflict.default">
+                            <option value="ask">{{ _('Ask') }}</option>
+                            <option value="replace">{{ _('Replace') }}</option>
+                            <option value="skip">{{ _('Skip') }}</option>
+                            <option value="keep_both">{{ _('Keep both') }}</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- File intelligence -->
+        <div class="tab-pane" id="oe_settings_meta">
+            <form class="form-horizontal" onsubmit="return false">
+                <div class="control-group">
+                    <label class="control-label">{{ _('Filament price') }}</label>
+                    <div class="controls"><div class="input-append"><input type="number" step="0.01" min="0" class="input-small" data-bind="value: metadata.filament_price_per_kg"><span class="add-on" data-bind="text: metadata.currency() + ' / kg'"></span></div>
+                        <span class="help-block">{{ _('Used when the G-code has no cost comment from PrusaSlicer.') }}</span></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Currency') }}</label>
+                    <div class="controls"><input type="text" maxlength="4" class="input-mini" data-bind="value: metadata.currency"></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Filament density') }}</label>
+                    <div class="controls"><div class="input-append"><input type="number" step="0.01" min="0" class="input-mini" data-bind="value: metadata.filament_density"><span class="add-on">g/cm³</span></div>
+                        <span class="help-block">{{ _('Used to derive weight from volume when the slicer did not write grams.') }}</span></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Cost source') }}</label>
+                    <div class="controls">
+                        <select data-bind="value: $root.costOrder">
+                            <option value="slicer_comment,price_per_kg">{{ _('Slicer cost comment first, then price per kg') }}</option>
+                            <option value="price_per_kg,slicer_comment">{{ _('My price per kg first') }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Print time source') }}</label>
+                    <div class="controls">
+                        <select data-bind="value: $root.timeOrder">
+                            <option value="slicer_comment,octoprint_analysis">{{ _('Slicer estimate first, then OctoPrint analysis') }}</option>
+                            <option value="octoprint_analysis,slicer_comment">{{ _('OctoPrint analysis first (PrintTimeGenius)') }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Background scan') }}</label>
+                    <div class="controls">
+                        <label class="checkbox"><input type="checkbox" data-bind="checked: metadata.auto_scan"> {{ _('Scan existing files after startup') }}</label>
+                        <label class="checkbox"><input type="checkbox" data-bind="checked: metadata.scan_while_printing"> {{ _('Keep scanning while printing (not recommended)') }}</label>
+                        <div data-bind="with: $root.scanState">
+                            <span class="muted" data-bind="text: running ? ('{{ _('Scanning') }} ' + done + ' / ' + total + (paused ? ' ({{ _('paused while printing') }})' : '')) : ('{{ _('Idle') }}' + (total ? (' — ' + done + ' / ' + total) : ''))"></span>
+                        </div>
+                        <button class="btn btn-small" data-bind="click: $root.startScan">{{ _('Scan now') }}</button>
+                        <button class="btn btn-small" data-bind="click: $root.stopScan">{{ _('Stop') }}</button>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Thumbnail cache') }}</label>
+                    <div class="controls"><div class="input-append"><input type="number" min="10" class="input-mini" data-bind="value: metadata.thumbnail_cache_mb"><span class="add-on">MB</span></div></div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Behavior -->
+        <div class="tab-pane" id="oe_settings_behavior">
+            <form class="form-horizontal" onsubmit="return false">
+                <div class="control-group">
+                    <label class="control-label">{{ _('Right-drag') }}</label>
+                    <div class="controls">
+                        <select data-bind="value: dnd.right_drag_default">
+                            <option value="copy">{{ _('Copy immediately') }}</option>
+                            <option value="move">{{ _('Move immediately') }}</option>
+                            <option value="menu">{{ _('Show the Copy/Move menu') }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Ctrl + right-drag') }}</label>
+                    <div class="controls">
+                        <select data-bind="value: dnd.ctrl_right_drag">
+                            <option value="menu">{{ _('Show the Copy/Move menu') }}</option>
+                            <option value="copy">{{ _('Copy immediately') }}</option>
+                            <option value="move">{{ _('Move immediately') }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Spring-loaded folders') }}</label>
+                    <div class="controls"><div class="input-append"><input type="number" min="200" step="50" class="input-mini" data-bind="value: dnd.spring_delay_ms"><span class="add-on">ms</span></div></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Parallel uploads') }}</label>
+                    <div class="controls"><input type="number" min="1" max="6" class="input-mini" data-bind="value: transfers.parallel_uploads"></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Undo banner') }}</label>
+                    <div class="controls"><div class="input-append"><input type="number" min="2" max="60" class="input-mini" data-bind="value: ui.undo_banner_seconds"><span class="add-on">{{ _('seconds') }}</span></div></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">{{ _('Files panel selector') }}</label>
+                    <div class="controls"><input type="text" class="input-medium" data-bind="value: ui.panel_selector">
+                        <span class="help-block">{{ _('Only change this if a theme or UI plugin renamed the Files panel.') }}</span></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

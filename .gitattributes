@@ -1,3 +1,7 @@
 * text=auto eol=lf
 *.png binary
 *.zip binary
+docs/images export-ignore
+*.gif binary
+*.mp4 binary
+*.jpg binary

@@ -104,13 +104,21 @@
         var ex = this.ex;
         var cur = ex.core.setting("metadata.currency", "EUR");
         var thumbBox = h("div.oe-preview-thumb");
+        var noThumb = function () {
+            // G-code without an embedded preview: explain how to turn it on in the slicer.
+            thumbBox.classList.add("oe-no-thumb");
+            util.clear(thumbBox);
+            thumbBox.appendChild(util.icon("file-code"));
+            thumbBox.appendChild(h("button.oe-thumb-help-btn", {type: "button", onclick: function () {
+                ex.thumbnailHelp();
+            }}, util.icon("image"), " " + t("No thumbnail. How do I add one?")));
+        };
         if (entry.thumb) {
             var img = h("img", {src: OE.api.absolute(entry.thumb), alt: ""});
-            img.addEventListener("error", function () {
-                img.replaceWith(util.icon("file-code"));
-            });
+            img.addEventListener("error", noThumb);
             thumbBox.appendChild(img);
-        } else thumbBox.appendChild(util.icon(/\.stl$/i.test(entry.name) ? "cube" : "file-code"));
+        } else if (/\.(gcode|gco|g)$/i.test(entry.name)) noThumb();
+        else thumbBox.appendChild(util.icon(/\.stl$/i.test(entry.name) ? "cube" : "file-code"));
         var history = h("div.oe-preview-history");
         this.el.appendChild(h("div",
             thumbBox,

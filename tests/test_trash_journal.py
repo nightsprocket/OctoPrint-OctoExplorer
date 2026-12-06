@@ -147,3 +147,12 @@ def test_userstore_defaults_migration_and_limits(tmp_path):
     # odd user names map to safe file names
     store.update("../../evil", {"favorites": ["B"]})
     assert all(os.sep not in n and not n.startswith(".") for n in os.listdir(str(tmp_path / "users")))
+
+
+def test_user_store_persists_dock_height_and_slicer(tmp_path):
+    store = UserStore(str(tmp_path / "users"))
+    assert store.get("alice")["dock_height"] == 0
+    store.update("alice", {"dock_height": 812, "thumb_help_slicer": "cura"})
+    again = UserStore(str(tmp_path / "users"))  # fresh instance, as after a restart
+    assert again.get("alice")["dock_height"] == 812
+    assert again.get("alice")["thumb_help_slicer"] == "cura"

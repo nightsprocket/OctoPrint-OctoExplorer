@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "OctoPrint-OctoExplorer"
-version = "0.1.0"
+version = "0.1.1"
 description = "A fast, Windows-Explorer-style file manager that replaces OctoPrint's Files panel."
 readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }

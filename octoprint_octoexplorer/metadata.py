@@ -14,8 +14,11 @@ import io
 import logging
 import os
 import re
+import struct
 import threading
 import time
+
+from . import qoi
 
 PARSER_VERSION = 2
 HEAD_BYTES = 256 * 1024
@@ -158,7 +161,12 @@ class GcodeParser(object):
                 raw[key] = match.group("value")
 
     def extract_thumbnail(self, fileobj, prefer="largest"):
-        """Return (bytes, mime, (w, h)) of the largest PNG/JPG thumbnail, or None."""
+        """Return (bytes, mime, (w, h)) of the largest thumbnail, or None.
+
+        PNG and JPG are served as they are. QOI (PrusaSlicer's default for
+        printers with a display) is converted to PNG, since browsers can't show
+        it. At equal size a PNG/JPG wins, so no conversion is needed.
+        """
         fileobj.seek(0)
         head = fileobj.read(HEAD_BYTES * 4)  # thumbnails can be large, still bounded
         best = None
@@ -175,9 +183,10 @@ class GcodeParser(object):
                     }
                 continue
             if _THUMB_END_RE.match(line):
-                if current["fmt"] in ("PNG", "JPG"):
-                    area = current["w"] * current["h"]
-                    if best is None or area > best["w"] * best["h"]:
+                if current["fmt"] in _MIME:
+                    score = (current["w"] * current["h"], current["fmt"] != "QOI")
+                    if best is None or score > best["score"]:
+                        current["score"] = score
                         best = current
                 current = None
                 continue
@@ -188,6 +197,11 @@ class GcodeParser(object):
             data = base64.b64decode("".join(best["data"]))
         except (binascii.Error, ValueError):
             return None
+        if best["fmt"] == "QOI":
+            try:
+                return qoi.to_png(data), "image/png", (best["w"], best["h"])
+            except (qoi.QoiError, IndexError, struct.error):
+                return None
         return data, _MIME[best["fmt"]], (best["w"], best["h"])
 
 

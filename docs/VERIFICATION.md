@@ -1,6 +1,6 @@
 # Phase 0 verification notes
 
-These were checked against a live **OctoPrint 2.0.2** (Python 3.12, Windows, virtual printer) with the plugin installed editable, plus the automated test suite (105 tests).
+These were checked against a live **OctoPrint 2.0.2** (Python 3.12, Windows, virtual printer) with the plugin installed editable, plus the automated test suite (121 tests).
 
 ## Confirmed on OctoPrint 2.0.2
 
@@ -13,7 +13,7 @@ These were checked against a live **OctoPrint 2.0.2** (Python 3.12, Windows, vir
 | Fallback (approach A/C) | Parsing the display name and then the stored name works. Only existing codes match. |
 | Active-file guard | The printing file and every folder above it refuse move, rename and trash. Copy works. |
 | `FileMoved` payload | Keys are `source_path` / `destination_path` (plus storage keys). |
-| Embedded thumbnails | Served natively by the plugin's `/thumb` endpoint from the PrusaSlicer `; thumbnail begin` blocks. |
+| Embedded thumbnails | Served natively by the plugin's `/thumb` endpoint from the PrusaSlicer `; thumbnail begin` blocks. QOI blocks are converted to PNG (decoder checked against Pillow 13's QOI encoder). |
 | Metadata parse | Matches the fixture header (2440.72 mm, 7.58 g, 5.88 cm³, cost 0.10, 1h 22m 3s, PETG, MK4S). |
 | Trash, restore, undo, redo, ZIP | Work over the API and in the UI. A ZIP of a folder plus a file keeps the folder structure. |
 | Project code follows a folder move | Yes. A copied folder does not take the code. |

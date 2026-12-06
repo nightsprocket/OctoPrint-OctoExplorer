@@ -77,6 +77,8 @@
         this.dnd.attach(this.root);
         this.dnd.attach(this.dialogs.layer);
         this._bindResizers();
+        this._bindDockResizer();
+        this._applyMode();
         this._observeSize();
 
         this.core.on("stale", function () {
@@ -200,13 +202,61 @@
             self.root.classList.toggle("oe-compact", !overlay && w < 520);
             self.root.classList.toggle("oe-medium", !overlay && w >= 520 && w < 900);
             self.root.classList.toggle("oe-wide", overlay || w >= 900);
-            self.root.classList.toggle("oe-single-pane", !overlay && w < 900 && self.layout.panes.length > 1);
+            self._applyMode();
         }, 100));
         this._ro.observe(this.root);
     };
 
+    /*
+     * Docked (not full screen): the preview pane and split view are hidden, not
+     * turned off. Their saved state is left alone, so full screen opens with
+     * whatever was used there last.
+     */
+    Explorer.prototype._applyMode = function () {
+        var docked = !this.overlay.isOpen();
+        this.root.classList.toggle("oe-docked", docked);
+        this.root.classList.toggle("oe-single-pane", docked && this.layout.panes.length > 1);
+        this.root.style.height = docked && this._dockHeight() ? this._dockHeight() + "px" : "";
+    };
+
+    Explorer.prototype._dockHeight = function () {
+        var hgt = parseInt(this.core.userGet("dock_height", 0), 10);
+        return hgt >= 320 ? hgt : 0;
+    };
+
+    /* Drag the bottom edge of the docked explorer; the height is saved per user (server side). */
+    Explorer.prototype._bindDockResizer = function () {
+        var self = this;
+        var handle = h("div.oe-dock-resizer", {title: t("Drag to resize. Double-click to reset."), "aria-hidden": "true"});
+        this.root.appendChild(handle);
+        handle.addEventListener("pointerdown", function (e) {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            var startY = e.clientY, startH = self.root.getBoundingClientRect().height;
+            handle.setPointerCapture(e.pointerId);
+            self.root.classList.add("oe-resizing");
+            function move(ev) {
+                self.root.style.height = Math.round(Math.max(320, Math.min(2400, startH + ev.clientY - startY))) + "px";
+            }
+            function up() {
+                handle.removeEventListener("pointermove", move);
+                handle.removeEventListener("pointerup", up);
+                handle.removeEventListener("pointercancel", up);
+                self.root.classList.remove("oe-resizing");
+                self.core.userSet("dock_height", Math.round(self.root.getBoundingClientRect().height));
+            }
+            handle.addEventListener("pointermove", move);
+            handle.addEventListener("pointerup", up);
+            handle.addEventListener("pointercancel", up);
+        });
+        handle.addEventListener("dblclick", function () {
+            self.core.userSet("dock_height", 0);
+            self._applyMode();
+        });
+    };
+
     Explorer.prototype.canSplit = function () {
-        return this.overlay.isOpen() || this.root.clientWidth >= 900;
+        return this.overlay.isOpen();
     };
 
     Explorer.prototype.syncTheme = function () {
@@ -405,6 +455,7 @@
 
     Explorer.prototype.onModeChange = function (mode) {
         this.root.classList.toggle("oe-mode-overlay", mode === "overlay");
+        this._applyMode();
         util.clear(this.overlayBtn);
         this.overlayBtn.appendChild(util.icon(mode === "overlay" ? "compress" : "expand"));
         this.overlayBtn.title = (mode === "overlay" ? t("Leave full screen") : t("Full screen")) + " (F11)";
@@ -939,6 +990,93 @@
                 var el = entryDialog.dialog.querySelector("#oe-props-history");
                 if (el) el.scrollIntoView();
             }, 50);
+        });
+    };
+
+    // ~~ thumbnail help: how to make each slicer embed a preview image
+    Explorer.SLICER_THUMB_HELP = [
+        {id: "prusa", name: "PrusaSlicer", steps: [
+            t("Switch to **Expert** mode (top right)."),
+            t("Open **Printer Settings → General → Firmware**."),
+            t("Set **G-code thumbnails** to `16x16/PNG, 300x300/PNG`"),
+            t("Save the printer preset, then slice again.")
+        ]},
+        {id: "orca", name: "OrcaSlicer", steps: [
+            t("Click the **edit** (pencil) icon next to your printer."),
+            t("Under **Basic information**, find **G-code thumbnails** (turn on **Advanced** if you don't see it)."),
+            t("Set it to `300x300/PNG`"),
+            t("Save the printer preset, then slice again.")
+        ]},
+        {id: "super", name: "SuperSlicer", steps: [
+            t("Switch to **Expert** mode."),
+            t("Open **Printer Settings → General → Thumbnails**."),
+            t("Add a size such as `300x300` and set the format to **PNG**."),
+            t("Save the printer preset, then slice again.")
+        ]},
+        {id: "cura", name: "Cura", steps: [
+            t("Open **Extensions → Post Processing → Modify G-Code**."),
+            t("Click **Add a script** and choose **Create Thumbnail**."),
+            t("Set width and height to `300`, then close the window."),
+            t("Slice again. The script stays on for this printer.")
+        ]},
+        {id: "other", name: t("Other"), steps: [
+            t("Look for a setting called **G-code thumbnails**, **Embed preview** or similar in the printer settings."),
+            t("OctoExplorer reads thumbnails in the PrusaSlicer format: `; thumbnail begin` blocks containing **PNG**, **JPG** or **QOI** images."),
+            t("Slicers that only save previews as separate files, or in their own project format, can't be shown.")
+        ]}
+    ];
+
+    /* "Text with **bold** and `code`" -> nodes. Code is click-to-copy. */
+    function richText(text) {
+        return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean).map(function (part) {
+            if (part.slice(0, 2) === "**") return h("b", part.slice(2, -2));
+            if (part[0] === "`") {
+                var value = part.slice(1, -1);
+                var code = h("code.oe-copy-code", {title: t("Click to copy"), tabindex: "0", onclick: function () {
+                    if (navigator.clipboard) navigator.clipboard.writeText(value).then(function () {
+                        code.classList.add("oe-copied");
+                        setTimeout(function () { code.classList.remove("oe-copied"); }, 1200);
+                    }).catch(function () {});
+                }}, value);
+                return code;
+            }
+            return part;
+        });
+    }
+
+    Explorer.prototype.thumbnailHelp = function () {
+        var self = this;
+        var slicers = Explorer.SLICER_THUMB_HELP;
+        var current = this.core.userGet("thumb_help_slicer", "prusa");
+        if (!slicers.some(function (s) { return s.id === current; })) current = "prusa";
+        var tabs = h("div.oe-seg", {role: "tablist"});
+        var steps = h("ol.oe-steps");
+        function show(id) {
+            current = id;
+            Array.prototype.forEach.call(tabs.children, function (b) {
+                b.setAttribute("aria-selected", b.dataset.id === id ? "true" : "false");
+            });
+            var slicer = slicers.filter(function (s) { return s.id === id; })[0];
+            util.clear(steps);
+            slicer.steps.forEach(function (s) { steps.appendChild(h("li", richText(s))); });
+        }
+        slicers.forEach(function (s) {
+            tabs.appendChild(h("button", {type: "button", role: "tab", dataset: {id: s.id}, onclick: function () {
+                show(s.id);
+                self.core.userSet("thumb_help_slicer", s.id);
+            }}, s.name));
+        });
+        show(current);
+        this.dialogs.open({
+            title: t("Add thumbnails to your prints"),
+            width: 520,
+            className: "oe-thumb-help",
+            body: h("div",
+                h("p.oe-help-lead", t("The preview image is made by your slicer and stored inside the G-code. Most slicers can do this, but it is often off by default. Pick your slicer:")),
+                tabs, steps,
+                h("p.oe-help-note", util.icon("info-circle"), " ",
+                    t("Files you already uploaded stay without a picture until you slice them again."))),
+            buttons: [{label: t("Got it"), value: null, primary: true}]
         });
     };
 

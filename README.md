@@ -25,14 +25,14 @@ Tabs, split view, a folder tree, drag and drop, undo, a trash, and uploads that 
 
 ## ✨ Highlights
 
-- **Feels like a real file manager.** Tabs, split view, a folder tree, breadcrumbs, details and grid views, and a preview pane with the slicer thumbnail.
+- **Feels like a real file manager.** Tabs, split view, a folder tree, breadcrumbs, details and grid views, and a preview pane with the slicer thumbnail (PNG, JPG or QOI). No thumbnail? It shows you how to turn them on in your slicer.
 - **Drag and drop everything.** Move or copy between panes, tabs and folders. Drag files in from your desktop, folders included.
 - **Undo, and a 30-day trash.** Ctrl+Z reverses moves, renames and deletes. Deleted files can be restored for 30 days.
 - **Project codes route uploads.** Slice a file as `738|Bracket.gcode` and it lands in the folder tagged `#738`, ready to print.
 - **Knows your prints.** Print time, filament, cost, material and printer are read from the G-code, with folder totals.
 - **Keyboard first.** Ctrl+K command palette, Explorer-style shortcuts, and a cheat sheet on <kbd>Shift</kbd>+<kbd>/</kbd>.
 - **Safe while printing.** The file that's printing, and every folder above it, can't be moved, renamed or deleted.
-- **Fits in.** It follows your OctoPrint theme (light or dark), fits the sidebar, and expands to full screen with <kbd>F11</kbd>.
+- **Fits in.** It follows your OctoPrint theme (light or dark), sits in the sidebar as a compact single pane (drag the bottom edge to resize), and expands to full screen with <kbd>F11</kbd>, where split view and the preview pane remember how you left them.
 
 ## 📸 Screenshots
 
@@ -143,7 +143,7 @@ Everything lives under **Settings → OctoExplorer**: trash retention and size, 
 
 ```bash
 pip install -e ".[dev]"      # inside OctoPrint's virtualenv
-python -m pytest -q          # 105 tests, no running OctoPrint needed
+python -m pytest -q          # 121 tests, no running OctoPrint needed
 ```
 
 For UI work, set `devel.webassets.bundle: false` in OctoPrint's `config.yaml`. JS and CSS changes then load on a page reload; Python changes need a restart.

@@ -50,7 +50,8 @@
     --oe-row-h: 28px;
     --oe-control-h: 30px;
     --oe-ease: cubic-bezier(0.2, 0, 0, 1);
-    --oe-dock-height: 560px;
+    /* docked default: most of the window; the user can drag it (saved per user) */
+    --oe-dock-height: clamp(520px, calc(100vh - 140px), 1000px);
     --oe-z-overlay: 1035;
     --oe-z-layer: 1045;
 
@@ -482,6 +483,54 @@
 .oe-compact .oe-preview-box,
 .oe-compact .oe-resizer {
     display: none;
+}
+
+/* docked (not full screen): no preview pane and no split view. Their saved
+   state is kept for full screen, so only hide them here. */
+.oe-docked .oe-preview-box,
+.oe-docked .oe-toolbar [data-action="toggle_split"],
+.oe-docked .oe-toolbar [data-action="toggle_preview"] {
+    display: none;
+}
+
+/* drag handle on the bottom edge of the docked explorer */
+.oe-dock-resizer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 8px;
+    cursor: row-resize;
+    z-index: 6;
+    touch-action: none;
+}
+.oe-dock-resizer::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 4px;
+    background: var(--oe-border-strong, var(--oe-border));
+    opacity: 0.7;
+    transition: background-color 0.12s, width 0.12s, margin-left 0.12s, opacity 0.12s;
+}
+.oe-dock-resizer:hover::after,
+.oe-resizing .oe-dock-resizer::after {
+    background: var(--oe-accent);
+    width: 72px;
+    margin-left: -36px;
+    opacity: 1;
+}
+.oe-in-overlay .oe-dock-resizer {
+    display: none;
+}
+.oe-resizing,
+.oe-resizing * {
+    user-select: none;
+    cursor: row-resize !important;
 }
 
 /* ~~ split */
@@ -1445,6 +1494,104 @@
     color: var(--oe-subtle);
     overflow: hidden;
 }
+.oe-preview-thumb.oe-no-thumb {
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px 12px 16px;
+}
+.oe-theme .oe-thumb-help-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--oe-border);
+    border-radius: 999px;
+    background: var(--oe-bg);
+    color: var(--oe-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: color 0.12s, border-color 0.12s, background-color 0.12s;
+}
+.oe-theme .oe-thumb-help-btn:hover,
+.oe-theme .oe-thumb-help-btn:focus-visible {
+    color: var(--oe-accent);
+    border-color: var(--oe-accent);
+    background: var(--oe-accent-soft);
+    outline: none;
+}
+
+/* thumbnail help dialog */
+.oe-help-lead {
+    margin: 0 0 12px;
+    color: var(--oe-muted);
+}
+.oe-seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--oe-radius);
+    background: var(--oe-surface-2);
+    margin-bottom: 14px;
+}
+.oe-theme .oe-seg button {
+    flex: 1 1 auto;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: var(--oe-radius-sm);
+    background: transparent;
+    color: var(--oe-muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.oe-theme .oe-seg button:hover {
+    color: var(--oe-fg);
+}
+.oe-theme .oe-seg button[aria-selected="true"] {
+    background: var(--oe-bg);
+    color: var(--oe-fg);
+    font-weight: 600;
+    box-shadow: var(--oe-shadow-sm);
+}
+.oe-steps {
+    margin: 0 0 14px 20px;
+    padding: 0;
+}
+.oe-steps li {
+    margin: 0 0 8px;
+    padding-left: 4px;
+    line-height: 1.5;
+}
+.oe-theme .oe-copy-code {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid var(--oe-border);
+    border-radius: var(--oe-radius-sm);
+    background: var(--oe-surface-2);
+    color: var(--oe-fg);
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: copy;
+}
+.oe-theme .oe-copy-code:hover {
+    border-color: var(--oe-accent);
+}
+.oe-theme .oe-copy-code.oe-copied {
+    border-color: var(--oe-ok);
+    background: color-mix(in srgb, var(--oe-ok) 15%, var(--oe-bg));
+}
+.oe-help-note {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: var(--oe-radius);
+    background: var(--oe-surface-2);
+    color: var(--oe-muted);
+    font-size: 12px;
+}
+
 .oe-preview-thumb img {
     max-width: 100%;
     max-height: 260px;

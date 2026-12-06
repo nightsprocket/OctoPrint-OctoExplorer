@@ -245,6 +245,7 @@
 
             // Panes, tabs and view
             {id: "toggle_split", label: t("Toggle split view"), category: t("Panes, tabs and view"), keys: ["Ctrl+\\"], icon: "columns",
+                isEnabled: function () { return ex.overlay.isOpen(); }, // docked view is single-pane; full screen keeps its own layout
                 run: function () { ex.layout.toggleSplit(); }},
             {id: "split_orientation", label: t("Split horizontally / vertically"), category: t("Panes, tabs and view"), icon: "grip-lines",
                 isEnabled: function () { return ex.layout.panes.length > 1; },
@@ -280,6 +281,7 @@
                 isEnabled: function (c) { return c.focus && c.focus.type === "folder"; },
                 run: function (c) { ex.openInOtherPane(c.pane, c.focus.path); }},
             {id: "toggle_preview", label: t("Preview / details pane"), category: t("Panes, tabs and view"), keys: ["Alt+P"], icon: "columns",
+                isEnabled: function () { return ex.overlay.isOpen(); },
                 run: function () { ex.togglePreview(); }},
             {id: "toggle_tree", label: t("Show / hide folder tree"), category: t("Panes, tabs and view"), keys: ["Alt+T"], icon: "sitemap",
                 run: function () { ex.toggleTree(); }},
@@ -304,6 +306,8 @@
                 run: function () { ex.palette.open(); }},
             {id: "shortcuts", label: t("Keyboard shortcuts"), category: t("Panes, tabs and view"), keys: ["?", "F1"], icon: "keyboard",
                 run: function (c) { return ex.showShortcuts(c); }},
+            {id: "thumb_help", label: t("How to add thumbnails…"), category: t("Panes, tabs and view"), icon: "image",
+                run: function () { ex.thumbnailHelp(); }},
             {id: "save_layout", label: t("Save layout as…"), category: t("Panes, tabs and view"), icon: "save",
                 run: function () { return ex.saveLayoutAs(); }},
             {id: "turn_off", label: t("Turn the explorer off (use the original Files panel)"), category: t("Panes, tabs and view"), icon: "power-off",

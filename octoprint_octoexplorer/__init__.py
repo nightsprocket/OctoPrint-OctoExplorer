@@ -28,7 +28,7 @@ from .storage import OctoPrintStorage
 from .trash import TrashStore
 from .userstore import UserStore
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 # Set to your GitHub account to enable OctoPrint's software update checks.
 GITHUB_USER = "Deknotsaap"
@@ -120,7 +120,7 @@ class OctoExplorerPlugin(
 
     def initialize(self):
         data = self.get_plugin_data_folder()
-        self._storage = OctoPrintStorage(self._file_manager, "local")
+        self._storage = OctoPrintStorage(self._file_manager, "local", fallback_path=os.path.join(data, "meta_fallback.json"))
         self._guard = Guard(self._active_path)
         self._trash = TrashStore(os.path.join(data, "trash"), self._storage)
         self._journal = Journal(os.path.join(data, "journal.jsonl"))
@@ -153,6 +153,8 @@ class OctoExplorerPlugin(
             threading.Timer(60, self._scanner.start).start()
 
     def on_shutdown(self):
+        if self._storage:
+            self._storage.flush()
         if self._scanner:
             self._scanner.stop()
         if self._sweeper:

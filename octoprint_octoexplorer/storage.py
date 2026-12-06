@@ -10,8 +10,11 @@ storage id (``local`` for now) so other storages can be added later.
 from __future__ import absolute_import, unicode_literals
 
 import datetime
+import io
+import json
 import logging
 import os
+import threading
 
 from . import paths
 
@@ -142,10 +145,104 @@ class StorageAdapter(object):
         return created
 
 
+class FallbackMetaStore(object):
+    """Plugin metadata for files OctoPrint keeps no metadata entry for.
+
+    OctoPrint's ``set_additional_metadata`` silently does nothing when a file
+    has no entry yet, and OctoPrint 2.0.2 doesn't create entries for files that
+    were copied onto the disk directly (Samba, SCP, a USB stick). Records for
+    those files are kept here instead: a JSON file in the plugin's data folder,
+    keyed by path. Freshness is still checked by mtime and size, so an outdated
+    record is harmless. Writes are batched.
+    """
+
+    MAX_ENTRIES = 20000
+
+    def __init__(self, path, delay=5.0):
+        self._path = path
+        self._delay = delay
+        self._lock = threading.RLock()
+        self._timer = None
+        self._data = {}
+        if path and os.path.isfile(path):
+            try:
+                with io.open(path, "r", encoding="utf-8") as f:
+                    loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    self._data = {k: v for k, v in loaded.items() if isinstance(v, dict)}
+            except (OSError, ValueError):
+                _logger.warning("Could not read %s, starting empty", path)
+
+    def get(self, path):
+        with self._lock:
+            return self._data.get(path)
+
+    def set(self, path, key, data):
+        with self._lock:
+            self._data.pop(path, None)  # re-insert: newest last, oldest dropped first
+            entry = self._data.setdefault(path, {})
+            entry[key] = data
+            while len(self._data) > self.MAX_ENTRIES:
+                self._data.pop(next(iter(self._data)))
+            self._schedule()
+
+    def move(self, src, dst):
+        with self._lock:
+            prefix = src + "/"
+            hits = [k for k in self._data if k == src or k.startswith(prefix)]
+            for k in hits:
+                self._data[dst + k[len(src):]] = self._data.pop(k)
+            if hits:
+                self._schedule()
+
+    def copy(self, src, dst):
+        with self._lock:
+            prefix = src + "/"
+            hits = [k for k in self._data if k == src or k.startswith(prefix)]
+            for k in hits:
+                self._data[dst + k[len(src):]] = json.loads(json.dumps(self._data[k]))
+            if hits:
+                self._schedule()
+
+    def remove(self, path):
+        with self._lock:
+            prefix = path + "/"
+            hits = [k for k in self._data if k == path or k.startswith(prefix)]
+            for k in hits:
+                del self._data[k]
+            if hits:
+                self._schedule()
+
+    def _schedule(self):
+        if not self._path or self._timer is not None:
+            return
+        self._timer = threading.Timer(self._delay, self.flush)
+        self._timer.daemon = True
+        self._timer.start()
+
+    def flush(self):
+        with self._lock:
+            self._timer = None
+            if not self._path:
+                return
+            blob = json.dumps(self._data, separators=(",", ":"))
+        tmp = self._path + ".tmp"
+        try:
+            with io.open(tmp, "w", encoding="utf-8") as f:
+                f.write(blob)
+            os.replace(tmp, self._path)
+        except OSError:
+            _logger.exception("Could not write %s", self._path)
+
+
 class OctoPrintStorage(StorageAdapter):
-    def __init__(self, file_manager, storage_id="local"):
+    def __init__(self, file_manager, storage_id="local", fallback_path=None):
         self._fm = file_manager
         self.storage_id = storage_id
+        self.fallback = FallbackMetaStore(fallback_path)
+
+    def flush(self):
+        self.fallback.flush()
 
     # ~~ listing
 
@@ -170,6 +267,7 @@ class OctoPrintStorage(StorageAdapter):
                 entry["history"] = (meta or {}).get("history") or []
                 entry["additional"] = (meta or {}).get("additional") or {}
                 entry["thumbnails"] = list(getattr(raw, "thumbnails", []) or [])
+                self._merge_fallback(entry)
             return entry
         raw = raw or {}
         is_folder = raw.get("type") == "folder"
@@ -193,7 +291,15 @@ class OctoPrintStorage(StorageAdapter):
                              "date", "analysis", "history", "statistics", "refs")
             }
             entry["thumbnails"] = []
+            self._merge_fallback(entry)
         return entry
+
+    def _merge_fallback(self, entry):
+        extra = self.fallback.get(entry["path"])
+        if extra:
+            merged = dict(extra)
+            merged.update(entry["additional"])  # OctoPrint's own data wins
+            entry["additional"] = merged
 
     def _list(self, path, recursive):
         path = paths.normalize(path)
@@ -267,21 +373,25 @@ class OctoPrintStorage(StorageAdapter):
 
     def remove_folder(self, path, recursive=True):
         self._fm.remove_folder(self.storage_id, paths.normalize(path), recursive=recursive)
+        self.fallback.remove(paths.normalize(path))
 
     def remove_file(self, path):
         self._fm.remove_file(self.storage_id, paths.normalize(path))
+        self.fallback.remove(paths.normalize(path))
 
     def move(self, src, dst, kind):
         if kind == "folder":
             self._fm.move_folder(self.storage_id, src, dst)
         else:
             self._fm.move_file(self.storage_id, src, dst)
+        self.fallback.move(paths.normalize(src), paths.normalize(dst))
 
     def copy(self, src, dst, kind):
         if kind == "folder":
             self._fm.copy_folder(self.storage_id, src, dst)
         else:
             self._fm.copy_file(self.storage_id, src, dst)
+        self.fallback.copy(paths.normalize(src), paths.normalize(dst))
 
     def add_file_from_disk(self, path, disk_path, move=True):
         from octoprint.filemanager.util import DiskFileWrapper
@@ -298,9 +408,14 @@ class OctoPrintStorage(StorageAdapter):
             return {}
 
     def set_meta(self, path, key, data):
-        self._fm.set_additional_metadata(
-            self.storage_id, paths.normalize(path), key, data, overwrite=True
-        )
+        path = paths.normalize(path)
+        self._fm.set_additional_metadata(self.storage_id, path, key, data, overwrite=True)
+        # OctoPrint ignores the write when the file has no metadata entry: keep it ourselves.
+        stored = (self.get_metadata(path) or {}).get(key)
+        if stored is None:
+            self.fallback.set(path, key, data)
+        elif self.fallback.get(path):
+            self.fallback.remove(path)  # OctoPrint has it now
 
     def restore_history(self, path, history):
         for item in history or []:

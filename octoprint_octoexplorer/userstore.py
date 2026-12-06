@@ -33,6 +33,8 @@ ALLOWED_KEYS = (
     "shortcut_overrides",
     "thumb_size",
     "folders_first",
+    "dock_height",
+    "thumb_help_slicer",
 )
 
 
@@ -54,6 +56,8 @@ def defaults():
         "shortcut_overrides": {},
         "thumb_size": 120,
         "folders_first": True,
+        "dock_height": 0,  # 0 = stylesheet default
+        "thumb_help_slicer": "prusa",
     }
 
 

@@ -754,7 +754,7 @@
             this.root = {type: "pane", pane: keep.id};
         } else {
             if (!ex.canSplit()) {
-                OE.notify(t("Not enough room for two panes here. Use full screen (F11) for split view."), "info");
+                OE.notify(t("Split view is available in full screen (F11)."), "info");
                 return;
             }
             var src = this.panes[0];

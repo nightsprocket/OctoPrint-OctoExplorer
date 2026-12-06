@@ -5,7 +5,7 @@
 **A fast, Explorer-style file manager for OctoPrint.**<br>
 Tabs, split view, a folder tree, drag and drop, undo, a trash, and uploads that file themselves by project code.
 
-[![Release](https://img.shields.io/github/v/release/Deknotsaap/OctoPrint-OctoExplorer?label=release&color=0a7cd8)](https://github.com/Deknotsaap/OctoPrint-OctoExplorer/releases/latest)
+[![Release](https://img.shields.io/github/v/release/nightsprocket/OctoPrint-OctoExplorer?label=release&color=0a7cd8)](https://github.com/nightsprocket/OctoPrint-OctoExplorer/releases/latest)
 [![OctoPrint](https://img.shields.io/badge/OctoPrint-2.0%2B-13c100)](https://octoprint.org)
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776ab)](https://www.python.org)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-lightgrey)](LICENSE)
@@ -19,9 +19,14 @@ Tabs, split view, a folder tree, drag and drop, undo, a trash, and uploads that 
 > ### 🤖 Made with AI
 > This plugin was built with the help of an AI coding assistant. I made it **for my own printer and my own workflow**, and I've tested the features I use day to day. It comes with an automated test suite, but I **can't guarantee** that everything works on every setup.
 >
-> In practice: it's a hobby project shared as-is. **Keep backups of files you care about**, and if something breaks, [open an issue](https://github.com/Deknotsaap/OctoPrint-OctoExplorer/issues). If anything goes wrong at startup, the plugin steps aside and you get OctoPrint's normal Files panel back.
+> In practice: it's a hobby project shared as-is. **Keep backups of files you care about**, and if something breaks, [open an issue](https://github.com/nightsprocket/OctoPrint-OctoExplorer/issues). If anything goes wrong at startup, the plugin steps aside and you get OctoPrint's normal Files panel back.
 
 ---
+
+## 🎬 See it in action
+
+<p align="center"><img src="docs/images/demo.gif" alt="Demo: opening full screen, browsing a client folder, grid view with thumbnails, a PrusaSlicer upload named 738|Fan shroud.gcode landing in the #738 folder, dragging a file between split panes, undo, and the command palette" width="100%"></p>
+<p align="center"><sub>Full screen, grid view, a project-code upload from PrusaSlicer, drag between split panes, undo and the command palette. <a href="docs/images/demo.mp4">Sharper MP4 version</a>.</sub></p>
 
 ## ✨ Highlights
 
@@ -56,7 +61,7 @@ Tabs, split view, a folder tree, drag and drop, undo, a trash, and uploads that 
 1. In OctoPrint, open **Settings → Plugin Manager → Get More…**
 2. Paste this into **…from URL** and click **Install**:
    ```
-   https://github.com/Deknotsaap/OctoPrint-OctoExplorer/releases/latest/download/OctoPrint-OctoExplorer.zip
+   https://github.com/nightsprocket/OctoPrint-OctoExplorer/releases/latest/download/OctoPrint-OctoExplorer.zip
    ```
 3. Restart OctoPrint when asked, then reload the page.
 

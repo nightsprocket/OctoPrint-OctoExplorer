@@ -28,10 +28,10 @@ from .storage import OctoPrintStorage
 from .trash import TrashStore
 from .userstore import UserStore
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 # Set to your GitHub account to enable OctoPrint's software update checks.
-GITHUB_USER = "Deknotsaap"
+GITHUB_USER = "nightsprocket"
 GITHUB_REPO = "OctoPrint-OctoExplorer"
 
 SETTINGS_VERSION = 1
@@ -741,8 +741,8 @@ __plugin_name__ = "OctoExplorer"
 __plugin_identifier__ = "octoexplorer"
 __plugin_version__ = __version__
 __plugin_description__ = "A fast, Windows-Explorer-style file manager that replaces the Files panel."
-__plugin_author__ = "Deknotsaap"
-__plugin_url__ = "https://github.com/Deknotsaap/OctoPrint-OctoExplorer"
+__plugin_author__ = "nightsprocket"
+__plugin_url__ = "https://github.com/nightsprocket/OctoPrint-OctoExplorer"
 __plugin_license__ = "AGPLv3"
 __plugin_pythoncompat__ = ">=3.9,<4"
 

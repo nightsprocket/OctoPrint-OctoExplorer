@@ -10,6 +10,14 @@
 (function (OE) {
     "use strict";
 
+    // A drag that starts with a small mouse movement can leave text selected across panes.
+    function clearTextSelection() {
+        try {
+            var sel = window.getSelection && window.getSelection();
+            if (sel && sel.rangeCount) sel.removeAllRanges();
+        } catch (e) { /* ignore */ }
+    }
+
     var util = OE.util,
         h = util.h,
         t = OE.t,
@@ -248,6 +256,7 @@
             OE.log.debug("drag setup", err);
         }
         this.ex.root.classList.add("oe-dragging");
+        clearTextSelection();
     };
 
     DragEngine.prototype.endNative = function () {
@@ -343,6 +352,7 @@
             };
             this._suppressContextMenu = true;
             this.ex.root.classList.add("oe-dragging");
+            clearTextSelection();
         }
         var target = this.resolve(document.elementFromPoint(e.clientX, e.clientY));
         var label;

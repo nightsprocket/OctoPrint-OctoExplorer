@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "OctoPrint-OctoExplorer"
-version = "0.1.1"
+version = "0.1.2"
 description = "A fast, Windows-Explorer-style file manager that replaces OctoPrint's Files panel."
 readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }
 requires-python = ">=3.9,<4"
-authors = [{ name = "Deknotsaap" }]
+authors = [{ name = "nightsprocket" }]
 dependencies = []
 classifiers = [
   "Framework :: OctoPrint",
@@ -18,8 +18,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Deknotsaap/OctoPrint-OctoExplorer"
-Issues = "https://github.com/Deknotsaap/OctoPrint-OctoExplorer/issues"
+Homepage = "https://github.com/nightsprocket/OctoPrint-OctoExplorer"
+Issues = "https://github.com/nightsprocket/OctoPrint-OctoExplorer/issues"
 
 [project.entry-points."octoprint.plugin"]
 octoexplorer = "octoprint_octoexplorer"

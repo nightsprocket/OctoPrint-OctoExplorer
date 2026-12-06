@@ -533,6 +533,12 @@
     cursor: row-resize !important;
 }
 
+/* no text selection while dragging files */
+.oe-dragging,
+.oe-dragging * {
+    user-select: none;
+}
+
 /* ~~ split */
 .oe-split {
     display: flex;
@@ -557,23 +563,49 @@
 .oe-gutter {
     flex: none;
     position: relative;
-    background: var(--oe-surface);
+    background: var(--oe-surface-2);
     transition: background-color 0.12s;
+    z-index: 2;
 }
 .oe-split-v > .oe-gutter {
-    width: 6px;
+    width: 8px;
     cursor: col-resize;
-    border-left: 1px solid var(--oe-border);
-    border-right: 1px solid var(--oe-border);
+    border-left: 1px solid var(--oe-border-strong);
+    border-right: 1px solid var(--oe-border-strong);
 }
 .oe-split-h > .oe-gutter {
-    height: 6px;
+    height: 8px;
     cursor: row-resize;
-    border-top: 1px solid var(--oe-border);
-    border-bottom: 1px solid var(--oe-border);
+    border-top: 1px solid var(--oe-border-strong);
+    border-bottom: 1px solid var(--oe-border-strong);
+}
+/* grip in the middle so it reads as something you can drag */
+.oe-gutter::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 3px;
+    background: var(--oe-muted);
+    opacity: 0.45;
+    transition: opacity 0.12s, background-color 0.12s;
+}
+.oe-split-v > .oe-gutter::after {
+    width: 2px;
+    height: 32px;
+    margin: -16px 0 0 -1px;
+}
+.oe-split-h > .oe-gutter::after {
+    width: 32px;
+    height: 2px;
+    margin: -1px 0 0 -16px;
 }
 .oe-gutter:hover {
-    background: color-mix(in srgb, var(--oe-accent) 35%, var(--oe-bg));
+    background: color-mix(in srgb, var(--oe-accent) 30%, var(--oe-bg));
+}
+.oe-gutter:hover::after {
+    background: var(--oe-accent);
+    opacity: 1;
 }
 /* split but too narrow in dock mode: show only the active pane */
 .oe-single-pane .oe-gutter {

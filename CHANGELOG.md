@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 (2026-12-06)
+
+- The project moved to the GitHub account **nightsprocket**. Update checks and links now use the new name, so updates keep working even if the old account name is taken by someone else.
+- The divider between split panes is now clearly visible, with a grip in the middle.
+- Dragging files no longer leaves text selected across the panes.
+- README: added a demo video.
+
 ## 0.1.1 (2026-12-06)
 
 - QOI thumbnails (PrusaSlicer's default for the MK4, XL, MINI and Core One) are now converted to PNG, so they show up in the browser.

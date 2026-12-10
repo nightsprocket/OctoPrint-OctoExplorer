@@ -11,7 +11,9 @@ Tabs, split view, a folder tree, drag and drop, undo, a trash, and uploads that 
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-lightgrey)](LICENSE)
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-8a63d2)](#-made-with-ai)
 
-<img src="docs/images/hero.png" alt="OctoExplorer in full-screen mode: folder tree, file list with print time, filament and cost, and a preview pane with a rendered thumbnail" width="100%">
+<img src="docs/images/demo.gif" alt="Demo: opening full screen, browsing a client folder, grid view with thumbnails, a PrusaSlicer upload named 738|Fan shroud.gcode landing in the #738 folder, dragging a file between split panes, undo, and the command palette" width="100%">
+
+<sub>Full screen, grid view, a project-code upload from PrusaSlicer, drag between split panes, undo and the command palette. <a href="docs/images/demo.mp4">Sharper MP4 version</a>.</sub>
 
 </div>
 
@@ -22,11 +24,6 @@ Tabs, split view, a folder tree, drag and drop, undo, a trash, and uploads that 
 > In practice: it's a hobby project shared as-is. **Keep backups of files you care about**, and if something breaks, [open an issue](https://github.com/nightsprocket/OctoPrint-OctoExplorer/issues). If anything goes wrong at startup, the plugin steps aside and you get OctoPrint's normal Files panel back.
 
 ---
-
-## 🎬 See it in action
-
-<p align="center"><img src="docs/images/demo.gif" alt="Demo: opening full screen, browsing a client folder, grid view with thumbnails, a PrusaSlicer upload named 738|Fan shroud.gcode landing in the #738 folder, dragging a file between split panes, undo, and the command palette" width="100%"></p>
-<p align="center"><sub>Full screen, grid view, a project-code upload from PrusaSlicer, drag between split panes, undo and the command palette. <a href="docs/images/demo.mp4">Sharper MP4 version</a>.</sub></p>
 
 ## ✨ Highlights
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 (2026-12-10)
+
+- Dragging files from your computer onto a folder now uploads into that folder. OctoPrint's own full-page "Upload" drop area used to cover the explorer and catch the drop, so everything landed in the root. It now stays out of the way over the explorer (full screen, docked, and both sides of split view) and still works on the rest of the page.
+
 ## 0.1.3 (2026-12-10)
 
 - Much better contrast, especially in dark themes. Colours still follow your OctoPrint theme, but text, secondary text, labels and borders now have a guaranteed minimum contrast, so grey-on-black themes stay easy to read. The light theme gets slightly stronger secondary text too.

@@ -54,6 +54,42 @@
             }
         };
         document.addEventListener("contextmenu", this._onContextMenu, true);
+        this._onDocDrag = this._onDocDrag.bind(this);
+        document.addEventListener("dragenter", this._onDocDrag, true);
+        document.addEventListener("dragover", this._onDocDrag, true);
+    };
+
+    function hasFiles(e) {
+        var types = (e.dataTransfer && e.dataTransfer.types) || [];
+        return Array.prototype.indexOf.call(types, "Files") >= 0;
+    }
+
+    /*
+     * OctoPrint shows a full-page "Upload" overlay (#drop_overlay) while files
+     * are dragged over the page. It sits above the explorer, so a drop meant
+     * for a folder would land on it and upload to the root. While the pointer
+     * is over the explorer the overlay stays hidden; elsewhere on the page it
+     * works as before.
+     */
+    DragEngine.prototype._overExplorer = function (e, overlay) {
+        if (!document.elementsFromPoint) return false;
+        var els = document.elementsFromPoint(e.clientX, e.clientY);
+        for (var i = 0; i < els.length; i++) {
+            if (overlay && overlay.contains(els[i])) continue;
+            return this.ex.contains(els[i]);
+        }
+        return false;
+    };
+
+    DragEngine.prototype._onDocDrag = function (e) {
+        if (!hasFiles(e)) return;
+        var overlay = document.getElementById("drop_overlay");
+        if (!overlay || !this._overExplorer(e, overlay)) return;
+        overlay.classList.remove("in");
+        var bg = document.getElementById("drop_background");
+        if (bg) bg.classList.remove("hover");
+        // The event was aimed at the overlay: keep OctoPrint from showing it again.
+        if (overlay.contains(e.target)) e.stopPropagation();
     };
 
     DragEngine.prototype.attach = function (root) {
@@ -65,6 +101,8 @@
 
     DragEngine.prototype.destroy = function () {
         document.removeEventListener("contextmenu", this._onContextMenu, true);
+        document.removeEventListener("dragenter", this._onDocDrag, true);
+        document.removeEventListener("dragover", this._onDocDrag, true);
         this._endPointer();
         this.hint.remove();
     };
@@ -277,6 +315,8 @@
     DragEngine.prototype._onDragOver = function (e) {
         var external = this._isExternal(e);
         if (external === null) return;
+        // OctoPrint's document handler would show its full-page upload overlay over the explorer.
+        if (external) e.stopPropagation();
         var target = this.resolve(e.target);
         var sources = external ? [] : this.session.sources;
         var effect = this.effectFor(target, e, external);

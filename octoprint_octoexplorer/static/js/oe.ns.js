@@ -129,6 +129,56 @@
     };
 
     /* "#fff" or a near-black for text drawn on top of `color` (any CSS rgb()/hex). */
+    // ~~ colour helpers (theme-derived palette with guaranteed contrast)
+    util.parseRgb = function (color) {
+        var m = String(color || "").match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+        if (m) return [+m[1], +m[2], +m[3]];
+        var hex = String(color || "").replace("#", "");
+        if (hex.length === 3) hex = hex.replace(/./g, "$&$&");
+        if (!/^[0-9a-f]{6}$/i.test(hex)) return null;
+        return [0, 2, 4].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
+    };
+    util.luminance = function (rgb) {
+        var lin = rgb.map(function (v) {
+            v /= 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    };
+    util.contrast = function (a, b) {
+        var la = util.luminance(a), lb = util.luminance(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    };
+    util.mixRgb = function (a, b, t) { // t = share of a
+        return [0, 1, 2].map(function (i) { return Math.round(a[i] * t + b[i] * (1 - t)); });
+    };
+    util.rgbCss = function (rgb) {
+        return "rgb(" + rgb.join(", ") + ")";
+    };
+    /* Smallest share of `color` mixed into `bg` that reaches `ratio` (or all of it). */
+    util.mixToContrast = function (color, bg, ratio) {
+        if (util.contrast(color, bg) <= ratio) return color.slice();
+        var lo = 0, hi = 1;
+        for (var i = 0; i < 18; i++) {
+            var mid = (lo + hi) / 2;
+            if (util.contrast(util.mixRgb(color, bg, mid), bg) >= ratio) hi = mid;
+            else lo = mid;
+        }
+        return util.mixRgb(color, bg, hi);
+    };
+    /* Push `color` away from `bg` (towards white or black) until it reaches `ratio`. */
+    util.ensureContrast = function (color, bg, ratio) {
+        if (util.contrast(color, bg) >= ratio) return color.slice();
+        var target = util.luminance(bg) < 0.18 ? [255, 255, 255] : [0, 0, 0];
+        var lo = 0, hi = 1;
+        for (var i = 0; i < 18; i++) {
+            var mid = (lo + hi) / 2;
+            if (util.contrast(util.mixRgb(target, color, mid), bg) >= ratio) hi = mid;
+            else lo = mid;
+        }
+        return util.mixRgb(target, color, hi);
+    };
+
     util.readableOn = function (color) {
         var m = String(color || "").match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
         var rgb;

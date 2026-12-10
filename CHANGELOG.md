@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (2026-12-10)
+
+- Much better contrast, especially in dark themes. Colours still follow your OctoPrint theme, but text, secondary text, labels and borders now have a guaranteed minimum contrast, so grey-on-black themes stay easy to read. The light theme gets slightly stronger secondary text too.
+
 ## 0.1.2 (2026-12-06)
 
 - The project moved to the GitHub account **nightsprocket**. Update checks and links now use the new name, so updates keep working even if the old account name is taken by someone else.

@@ -33,7 +33,7 @@ UI checked in the browser at 1400×900:
 
 - **Real PrusaSlicer uploads.** The test fixture is hand-made to match the PrusaSlicer 2.9.2 header format (not a captured file), and a live PrusaSlicer → OctoPrint upload with `738|…` in the output name was simulated with curl using the same multipart form, not sent from PrusaSlicer itself.
 - **Brave and other browsers' reserved keys.** Ctrl+T, Ctrl+W and Ctrl+Tab are marked reserved and have Alt+Shift alternatives. Check which other keys a given browser swallows.
-- **UI Customizer and dark themes.** Colours are read from the computed theme and exposed as `--oe-*` variables, but this was only checked against the default theme.
+- **UI Customizer and dark themes.** The palette is built from the computed theme colours with minimum contrast ratios (text 13:1, secondary 7:1, labels 4.6:1). Checked against the default theme and a dark theme with grey text; other themes not tried.
 - **Raspberry Pi.** Check the Python version (≥ 3.9 is required) and the scan speed on SD cards. The scan pauses while printing by default.
 - **Desktop drag in and out.** Browser automation cannot drag files from the OS. Drag-out uses Chrome's `DownloadURL`, which other browsers ignore (they offer the normal Download action instead).
 - **Hardlink trash on other filesystems.** Where hardlinks are not possible (e.g. some FAT/exFAT USB sticks), the trash falls back to copy-then-delete. It is covered by a unit test but has not been tried on such a device.

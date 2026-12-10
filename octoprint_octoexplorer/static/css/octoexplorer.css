@@ -20,10 +20,10 @@
     --oe-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --oe-font-size: 13px;
 
-    --oe-muted: color-mix(in srgb, var(--oe-fg) 58%, var(--oe-bg));
-    --oe-subtle: color-mix(in srgb, var(--oe-fg) 40%, var(--oe-bg));
-    --oe-border: color-mix(in srgb, var(--oe-fg) 10%, var(--oe-bg));
-    --oe-border-strong: color-mix(in srgb, var(--oe-fg) 20%, var(--oe-bg));
+    --oe-muted: color-mix(in srgb, var(--oe-fg) 74%, var(--oe-bg));
+    --oe-subtle: color-mix(in srgb, var(--oe-fg) 58%, var(--oe-bg));
+    --oe-border: color-mix(in srgb, var(--oe-fg) 15%, var(--oe-bg));
+    --oe-border-strong: color-mix(in srgb, var(--oe-fg) 26%, var(--oe-bg));
     --oe-surface: color-mix(in srgb, var(--oe-fg) 2.5%, var(--oe-bg));
     --oe-surface-2: color-mix(in srgb, var(--oe-fg) 5.5%, var(--oe-bg));
     --oe-surface-3: color-mix(in srgb, var(--oe-fg) 9%, var(--oe-bg));
@@ -2566,10 +2566,10 @@ kbd.oe-reserved {
 /* ~~ fallbacks for browsers without color-mix() */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
     .oe-theme {
-        --oe-muted: #6b7280;
-        --oe-subtle: #9ca3af;
-        --oe-border: #e5e7eb;
-        --oe-border-strong: #d1d5db;
+        --oe-muted: #4b5563;
+        --oe-subtle: #6b7280;
+        --oe-border: #d1d5db;
+        --oe-border-strong: #b8bdc6;
         --oe-surface: #fafafa;
         --oe-surface-2: #f3f4f6;
         --oe-surface-3: #e9eaee;

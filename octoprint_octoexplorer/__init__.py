@@ -28,7 +28,7 @@ from .storage import OctoPrintStorage
 from .trash import TrashStore
 from .userstore import UserStore
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 # Set to your GitHub account to enable OctoPrint's software update checks.
 GITHUB_USER = "nightsprocket"

@@ -259,6 +259,48 @@
         return this.overlay.isOpen();
     };
 
+    /*
+     * Palette from the theme's background, text and link colours. Every level
+     * gets a minimum contrast ratio against the background (WCAG formula), so
+     * dark themes with greyish text stay as readable as the default light one.
+     */
+    Explorer.CONTRAST = {
+        fg: 13, muted: 7, subtle: 4.6, accent: 4.5,
+        border: 1.4, borderStrong: 1.9,
+        surface: 1.06, surface2: 1.13, surface3: 1.22, selectedInactive: 1.2,
+        hover: 1.1, pressed: 1.18
+    };
+    Explorer.themePalette = function (bgCss, fgCss, accentCss) {
+        var u = OE.util, c = Explorer.CONTRAST;
+        var bg = u.parseRgb(bgCss) || [255, 255, 255];
+        var fg = u.ensureContrast(u.parseRgb(fgCss) || [31, 35, 40], bg, c.fg);
+        var accent = u.ensureContrast(u.parseRgb(accentCss) || [10, 124, 216], bg, c.accent);
+        var level = function (ratio) { return u.rgbCss(u.mixToContrast(fg, bg, ratio)); };
+        // translucent overlays (hover/pressed sit on top of row backgrounds)
+        var alpha = function (ratio) {
+            var mixed = u.mixToContrast(fg, bg, ratio);
+            var d = Math.abs(fg[0] - bg[0]) + Math.abs(fg[1] - bg[1]) + Math.abs(fg[2] - bg[2]);
+            var share = d ? (Math.abs(mixed[0] - bg[0]) + Math.abs(mixed[1] - bg[1]) + Math.abs(mixed[2] - bg[2])) / d : 0.05;
+            return "rgba(" + fg.join(", ") + ", " + share.toFixed(3) + ")";
+        };
+        return {
+            "--oe-bg": u.rgbCss(bg),
+            "--oe-fg": u.rgbCss(fg),
+            "--oe-accent": u.rgbCss(accent),
+            "--oe-on-accent": u.readableOn(u.rgbCss(accent)),
+            "--oe-muted": level(c.muted),
+            "--oe-subtle": level(c.subtle),
+            "--oe-border": level(c.border),
+            "--oe-border-strong": level(c.borderStrong),
+            "--oe-surface": level(c.surface),
+            "--oe-surface-2": level(c.surface2),
+            "--oe-surface-3": level(c.surface3),
+            "--oe-selected-inactive": level(c.selectedInactive),
+            "--oe-hover": alpha(c.hover),
+            "--oe-pressed": alpha(c.pressed)
+        };
+    };
+
     Explorer.prototype.syncTheme = function () {
         // Inherit OctoPrint's (or a UI Customizer theme's) colours: no hard-coded palette.
         try {
@@ -276,12 +318,10 @@
             // system font then, but follow a theme that picked its own font.
             var font = body.fontFamily || "";
             var stockFont = /^\s*"?Helvetica Neue"?\s*,\s*Helvetica\s*,\s*Arial/i.test(font) || !font;
+            var vars = Explorer.themePalette(bg, body.color, accent);
             var targets = [this.root, this.dialogs.layer];
             targets.forEach(function (el) {
-                el.style.setProperty("--oe-bg", bg);
-                el.style.setProperty("--oe-fg", body.color);
-                el.style.setProperty("--oe-accent", accent);
-                el.style.setProperty("--oe-on-accent", OE.util.readableOn(accent));
+                Object.keys(vars).forEach(function (k) { el.style.setProperty(k, vars[k]); });
                 if (stockFont) el.style.removeProperty("--oe-font");
                 else el.style.setProperty("--oe-font", font);
             });

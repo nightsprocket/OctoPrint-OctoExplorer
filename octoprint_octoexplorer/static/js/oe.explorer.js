@@ -461,6 +461,53 @@
         });
     };
 
+    /*
+     * After an upload, select the new files so shortcuts work on them right
+     * away. Only in a pane that already shows their folder (the active pane
+     * first): an upload never navigates anywhere by itself. Focus moves to
+     * the list unless the user is typing somewhere or a dialog is open.
+     */
+    Explorer.prototype.selectUploaded = function (paths) {
+        var self = this;
+        var byFolder = {};
+        paths.forEach(function (p) {
+            p = P.normalize(p);
+            var parent = P.parent(p);
+            (byFolder[parent] = byFolder[parent] || []).push(p);
+        });
+        var folder = Object.keys(byFolder).sort(function (a, b) {
+            return byFolder[b].length - byFolder[a].length;
+        })[0];
+        var shows = function (p) {
+            return p.activeTab && p.activeTab.kind === "folder" && p.activeTab.path === folder;
+        };
+        var active = this.activePane();
+        var pane = active && shows(active) ? active : this.layout.panes.filter(shows)[0];
+        if (!pane) return Promise.resolve(false);
+        return this.core.load(folder, true).then(function () {
+            if (!shows(pane) || self.layout.panes.indexOf(pane) < 0) return false;
+            pane.refreshView(true);
+            var present = byFolder[folder].filter(function (p) {
+                return p in pane.view.index;
+            });
+            if (!present.length) return false;
+            pane.view.select(present);
+            pane.view.scrollTo(present[present.length - 1]);
+            var el = document.activeElement;
+            var typing = el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+            var dialogOpen = self.dialogs.layer.querySelector(".oe-panel, .oe-menu") || document.querySelector(".modal.in");
+            if (!typing && !dialogOpen) {
+                self.setActivePane(pane);
+                try {
+                    pane.view.el.focus({preventScroll: true});
+                } catch (e) { /* ignore */ }
+            }
+            return true;
+        }).catch(function () {
+            return false;
+        });
+    };
+
     Explorer.prototype.addRecentFolder = function (path) {
         var list = (this.core.userGet("recent_folders", []) || []).filter(function (p) {
             return p !== path;

@@ -402,11 +402,18 @@
                     var r = byRel[P.normalize(f.rel)];
                     if (!r || r.status !== "done") return;
                     var dst = r.dst;
-                    promises.push(self._uploadOne(f.file, P.parent(dst), P.basename(dst)).catch(function () {
+                    promises.push(self._uploadOne(f.file, P.parent(dst), P.basename(dst)).then(function (result) {
+                        // The server may route the file elsewhere (project codes), so use its final path.
+                        return (result && result.file && result.file.path) || dst;
+                    }, function () {
                         return null;
                     }));
                 });
-                return Promise.all(promises);
+                return Promise.all(promises).then(function (paths) {
+                    var done = paths.filter(Boolean);
+                    if (done.length) ex.selectUploaded(done);
+                    return paths;
+                });
             });
     };
 

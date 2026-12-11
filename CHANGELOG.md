@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 (2026-12-11)
+
+- Uploaded files are selected as soon as the upload finishes, so shortcuts (F2 to rename, Delete, Ctrl+C, Enter…) work on them right away. This happens in the pane that shows their folder, which also gets keyboard focus. An upload into a folder you are not looking at does not jump there.
+
 ## 0.1.4 (2026-12-10)
 
 - Dragging files from your computer onto a folder now uploads into that folder. OctoPrint's own full-page "Upload" drop area used to cover the explorer and catch the drop, so everything landed in the root. It now stays out of the way over the explorer (full screen, docked, and both sides of split view) and still works on the rest of the page.
